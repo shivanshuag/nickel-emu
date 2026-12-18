@@ -1,0 +1,1 @@
+{ global: ioctl; open; open64; execve; execv; execvp; _ZN16QLoggingCategory13installFilterEPFvPS_E; local: *; };

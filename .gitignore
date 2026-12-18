@@ -1,0 +1,27 @@
+# build output and run-time state
+/build/
+/state/
+*.so
+__pycache__/
+
+# never commit: firmware or anything taken from it, keys and certificates, captured requests,
+# screenshots, downloaded packages
+*.zip
+*.tgz
+*.tar
+*.tar.gz
+*.deb
+*.pem
+*.key
+*.crt
+*.srl
+*.csr
+*.png
+*.sqlite
+*.sqlite-*
+*.epub
+*.kepub
+requests.jsonl
+*.log
+/firmware/
+/root/
