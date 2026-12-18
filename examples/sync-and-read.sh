@@ -1,7 +1,8 @@
 #!/bin/bash
 # Boot online against the local stub, let the sync bring in the books, open the first one in
 # My Books, turn a page, close it, and check that Nickel sent its reading position
-# (PUT /v1/library/<id>/state). Exits non-zero, with the reason, on the first failure.
+# (PUT /v1/library/<id>/state) after the book was opened. Each step must change the screen.
+# Exits non-zero, with the reason, on the first failure.
 # Shots of each step go to $EMU_STATE/shots/example-*.png.
 #
 # usage: examples/sync-and-read.sh
@@ -30,6 +31,9 @@ wait_for() {
   done
   return 1
 }
+shots=$EMU_STATE/shots
+# changed A B: shots A and B differ (the tap or swipe did something)
+changed() { ! cmp -s "$shots/$1.png" "$shots/$2.png"; }
 case "${MODEL:-clara-hd}" in forma|frost) W=1440 H=1920 ;; *) W=1072 H=1448 ;; esac
 
 if [ ! -f "$NICKEL_ROOT/mnt/onboard/.kobo/KoboReader.sqlite" ]; then
@@ -60,9 +64,13 @@ emu shot example-1-home >/dev/null
 
 emu tap my-books >/dev/null; emu wait-updates 1 30 >/dev/null
 emu shot example-2-my-books >/dev/null
+changed example-1-home example-2-my-books || fail "My Books did not open (see $shots)"
+# Only reading state sent from here on counts: a sync may also upload state from earlier sessions
+start=$(wc -l < "$log")
 step "open the first book"
 emu tap first-book >/dev/null; emu wait-updates 1 90 >/dev/null
 emu shot example-3-opened >/dev/null
+changed example-2-my-books example-3-opened || fail "the book did not open (see $shots)"
 # The first book opened on a device shows a reading tutorial: close it with its X. Without the
 # tutorial the same tap turns a page, which does no harm here.
 emu tap close-tip >/dev/null; emu wait-updates 1 30 >/dev/null
@@ -70,10 +78,12 @@ step "turn a page"
 emu swipe $((W * 85 / 100)) $((H * 55 / 100)) $((W * 20 / 100)) $((H * 55 / 100)) 300 >/dev/null
 emu wait-updates 1 30 >/dev/null
 emu shot example-4-page >/dev/null
+changed example-3-opened example-4-page || fail "the page did not turn (see $shots)"
 step "close the book: reader menu, back"
 emu tap reader-menu >/dev/null; emu wait-updates 1 20 >/dev/null
 emu tap back >/dev/null; emu wait-updates 1 30 >/dev/null
 emu shot example-5-closed >/dev/null
+changed example-4-page example-5-closed || fail "the book did not close (see $shots)"
 if ! wait_for '"PUT".*/state' 45; then
   # Nickel may hold the state until the next sync: ask for one
   step "no PUT yet: sync now"
@@ -81,4 +91,4 @@ if ! wait_for '"PUT".*/state' 45; then
   emu tap sync-now >/dev/null
   wait_for '"PUT".*/state' 90 || fail "no PUT .../state reached the stub (see $log and the shots)"
 fi
-step "PASS: Nickel sent its reading state (PUT /v1/library/<id>/state)"
+step "PASS: Nickel sent its reading state after reading (PUT /v1/library/<id>/state)"

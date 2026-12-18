@@ -81,8 +81,9 @@ grep '"PUT"' "$EMU_STATE/requests.jsonl"          # the reading state
 ```
 
 [`examples/sync-and-read.sh`](examples/sync-and-read.sh) runs those steps and checks them; it
-exits non-zero on the first failure. On a Clara HD with a set-up root it takes about three
-minutes on a 4-core machine.
+exits non-zero on the first failure: a step that leaves the screen unchanged, or no reading
+state sent after the book was opened. With a set-up root it takes about three minutes on a
+4-core machine, on the Clara HD and on the Forma.
 
 `./emu.sh` with no arguments lists every command and setting. Take a `shot` whenever you want
 to see where Nickel is.
@@ -262,7 +263,6 @@ Details, the request sequence and the problems met along the way: [docs/notes.md
 - **Sync token.** Nickel never sends the sync token back (`x-kobo-synctoken`), so every sync is
   a full one. Why is not known yet.
 - **Tested hardware.** Only firmware 4.38.23852 on the Clara HD and the Forma has been tested.
-  The shim's optional trace offsets are for that build.
 - **Not exercised yet.** Plain EPUBs (Adobe's importer) do not import; use KEPUB. Covers,
   annotations, deletions, collections and reading states sent from the server are not tested.
 - **Speed.** Everything runs under qemu-user, so it is slow: minutes to boot online, seconds
