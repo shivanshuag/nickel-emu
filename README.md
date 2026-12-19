@@ -336,3 +336,5 @@ The emulator is built to stay off the internet. This is by design.
   copy protection, and it does not reach Kobo's services.
 - **Licence.** The code in this repository is under the MIT License (see `LICENSE`). The
   licence covers this project's code only, not the firmware or anything in it.
+
+NickelEmu was built while working on [Vermicell](https://vermicell.com), which sends books, PDFs and articles to e-readers.
