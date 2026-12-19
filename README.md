@@ -10,6 +10,12 @@ protocol.
 The repository, the Docker image and the containers are called `nickel-emu`. The project is
 not affiliated with Rakuten Kobo (see Legal).
 
+![My Books with two test books, and one of them open, on an emulated Clara HD](docs/images/nickelemu-clara-hd-library-and-page.png)
+
+More: [sync and read, step by step](docs/images/nickelemu-sync-and-read.gif) and [the home
+screen after `setup-offline` on both models](docs/images/nickelemu-setup-offline-clara-hd-and-forma.png).
+The books in these pictures are test books made by `tools/make-book.py`.
+
 ## What works
 
 Tested with firmware 4.38.23852 for the Kobo Clara HD and the Kobo Forma (`MODEL=forma`; see
